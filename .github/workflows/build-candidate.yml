@@ -1,11 +1,11 @@
-name: Build verified P010 candidate image
+name: Build Apache-scoped P010 candidate image
 on:
   workflow_dispatch:
 permissions:
   contents: read
   packages: write
 concurrency:
-  group: dsmr-local-candidate-f9c4e8d
+  group: dsmr-local-candidate-6d85424
   cancel-in-progress: false
 jobs:
   candidate:
@@ -14,9 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          # Exact source proven by P010 v1.4.10 CI 52159840799. Workflows only
-          # differ on the latest main; build the accepted source itself.
-          ref: f9c4e8d591a033e743792fade8ddd09b54b96310
+          # Exact Apache-scoped candidate source. Independent platform CI 52190194101
+          # must pass before release; this build itself is not acceptance.
+          ref: 6d85424077c5af05d43e6ffc0064de88641cdd9b
           persist-credentials: false
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
         with:
@@ -36,7 +36,7 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ghcr.io/thingspanel/thingspanel-connector-dsmr-local:candidate-f9c4e8d
+          tags: ghcr.io/thingspanel/thingspanel-connector-dsmr-local:candidate-6d85424
           provenance: false
           sbom: false
       - name: Verify actual registry manifest and capture digest

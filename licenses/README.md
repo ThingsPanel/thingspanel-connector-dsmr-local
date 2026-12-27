@@ -1,0 +1,3 @@
+# Dependency and reference licensing
+
+Independent P010 implementation from protocol facts. The evcc pinned root MIT reference license is preserved and sponsor exclusions documented; no evcc source linked. Netbeheer Nederland DSMR and Athom documentation were used as factual references (not reproduced). Go modules include ThingsPanel SDK v1.1.0, whose pinned archive has no LICENSE; confirm redistribution rights before image push. The plugin's own first-party license is an owner decision; task policy 免费 does not itself grant an OSS license. Third-party dependency notices retain original terms. No external publication performed here.

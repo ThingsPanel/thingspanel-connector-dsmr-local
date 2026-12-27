@@ -1,0 +1,1 @@
+{"transport":"tcp","host":"192.0.2.10","port":1502,"timeout_seconds":15,"interval_seconds":10}

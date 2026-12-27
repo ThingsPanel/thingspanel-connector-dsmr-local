@@ -3,3 +3,5 @@
 *.test
 /dsmr-local
 /coverage.out
+__pycache__/
+*.pyc

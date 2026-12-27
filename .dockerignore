@@ -12,3 +12,6 @@ upstream
 *.test
 device-simulator
 coverage.out
+__pycache__
+**/__pycache__
+*.pyc

@@ -88,7 +88,7 @@ func (h *handler) ListDevices(ctx context.Context, req sdk.DeviceListRequest) (s
 	}
 	list := []sdk.DiscoveredDevice{}
 	if req.Page <= 1 {
-		list = append(list, sdk.DiscoveredDevice{DeviceName: "DSMR/P1 Electricity Meter", DeviceNumber: s.remoteID, Description: "Local read-only validated DSMR telegram", ProtocolConfig: marshal(map[string]any{"remote_id": s.remoteID})})
+		list = append(list, sdk.DiscoveredDevice{DeviceName: "DSMR/P1 Electricity Meter", DeviceNumber: s.remoteID, Description: "Local read-only validated DSMR telegram", ProtocolConfig: marshal(map[string]any{"remote_id": s.remoteID, "device_number": s.remoteID})})
 	}
 	return sdk.DeviceListResponse{Total: 1, List: list}, nil
 }

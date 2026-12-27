@@ -181,6 +181,15 @@ func TestSDKDiscoveryAndForm(t *testing.T) {
 		t.Fatal("SDK health/form")
 	}
 	voucher := marshal(map[string]any{"host": host, "port": port, "private_demo": "secret-never-return"})
+	result, err := h.ListDevices(context.Background(), sdk.DeviceListRequest{Voucher: voucher, Page: 1})
+	if err != nil || len(result.List) != 1 {
+		t.Fatalf("discovery failed: %v", err)
+	}
+	device := result.List[0]
+	var identity map[string]string
+	if err := json.Unmarshal([]byte(device.ProtocolConfig), &identity); err != nil || identity["device_number"] != device.DeviceNumber || identity["remote_id"] != device.DeviceNumber {
+		t.Fatal("v1.4.10 external discovery identity must match exact original device_number")
+	}
 	discovered := get("/api/v1/plugin/device/list?voucher=" + url.QueryEscape(voucher) + "&page=1")
 	if !strings.Contains(discovered, "remote_id") || strings.Contains(discovered, "secret-never-return") || strings.Contains(discovered, "54455354") {
 		t.Fatal("discovery missing or leaked values")
@@ -239,7 +248,7 @@ func TestMockPlatformLifecycle(t *testing.T) {
 		defer mu.Unlock()
 		devices := []map[string]any{}
 		if present {
-			devices = append(devices, map[string]any{"id": "bound", "protocol_config": map[string]any{"remote_id": s.remoteID, "host": "169.254.169.254"}, "voucher": map[string]any{"username": token}})
+			devices = append(devices, map[string]any{"id": "bound", "device_number": "svc-namespaced-platform-number", "protocol_config": map[string]any{"remote_id": s.remoteID, "device_number": s.remoteID, "host": "169.254.169.254"}, "voucher": map[string]any{"username": token}})
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"data": []map[string]any{{"voucher": cfg, "devices": devices}}})
 	}))
@@ -252,6 +261,10 @@ func TestMockPlatformLifecycle(t *testing.T) {
 	h.sink = func(id, token string, s *sample) error { events <- event{id, token, s != nil}; return nil }
 	if e := reconcileOnce(context.Background(), client, h); e != nil {
 		t.Fatal(e)
+	}
+	bound, _ := h.snapshot()
+	if value(bound["bound"], "device_number") != s.remoteID || value(bound["bound"], "remote_id") != s.remoteID {
+		t.Fatal("platform namespaced number replaced original meter identity")
 	}
 	expect(t, events, "device-A", true)
 	fail.Store(true)

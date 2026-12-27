@@ -30,7 +30,8 @@
         "sub_topic_prefix": "plugin/dsmr-local/",
         "http_address": "{alias}:{http_port}"
       }
-    }
+    },
+    "network_alias": "dsmr-local"
   },
   "identity": {
     "token_env": "TP_PLUGIN_RUNTIME_TOKEN"

@@ -68,8 +68,11 @@ func reconcileOnce(ctx context.Context, platform *sdk.PlatformClient, h *handler
 				continue
 			}
 			cfg := clone(voucher)
-			cfg["remote_id"] = parseMap(dev["protocol_config"])["remote_id"]
-			if n, _ := dev["device_number"].(string); n != "" {
+			protocol := parseMap(dev["protocol_config"])
+			cfg["remote_id"] = protocol["remote_id"]
+			// The platform may namespace its outer device_number; retain only the original discovery number.
+			delete(cfg, "device_number")
+			if n := value(protocol, "device_number"); n != "" {
 				cfg["device_number"] = n
 			}
 			deviceVoucher := parseMap(dev["voucher"])

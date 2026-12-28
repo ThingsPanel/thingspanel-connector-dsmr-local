@@ -1,6 +1,6 @@
 # ThingsPanel DSMR/P1 本地电表连接器（P010）
 
-TP-819-v2 第二批 P010 免费候选。将 meter/dsmr（DSMR/P1-to-LAN TCP）和 meter/dsmr-ws（Homey Energy Dongle Local API）合并为一个独立服务插件。只读采集，不支持任何控制命令。
+免费插件 1.0.1。将 meter/dsmr（DSMR/P1-to-LAN TCP）和 meter/dsmr-ws（Homey Energy Dongle Local API）合并为一个独立服务插件。只读采集，不支持任何控制命令。
 
 ## 两个接入方式
 
@@ -19,14 +19,14 @@ VCRT 接入点填写 transport、host、port（空则按 transport 默认）、t
 
 ## 安装
 
-使用 Connector Kit service-go 和 SDK v1.1.0。device-connector.yaml 和 plugin-catalog-entry.example.json 为候选清单，镜像引用/镜像 ID 必须换成真实产物，签名目录另行核验。
+使用 ThingsPanel 官方签名目录安装 1.0.1。device-connector.yaml 和 plugin-catalog-entry.example.json 为开发配置示例，不能替代正式安装包。
 
 - CONNECTOR_SERVICE_IDENTIFIER=dsmr-local
 - CONNECTOR_INSTANCE_ID（平台分配）
 - THINGSPANEL_BACKEND_URL、TP_PLUGIN_RUNTIME_TOKEN 或 token file（托管身份）
 - TP_MQTT_BROKER（设备 MQTT 凭据独立由平台提供）
 - DSMR_ALLOWED_CIDRS（运维批准的目标 IP/CIDR）
-- SERVICE_SYNC_INTERVAL（默认为60s，最小5s）
+- SERVICE_SYNC_INTERVAL（正式安装为10s；源码运行默认60s，最小5s）
 
 examples/ 中两个接入点为 TEST-NET 占位，不能当作实际设备使用。
 
@@ -57,10 +57,14 @@ curl http://127.0.0.1:19001/health
 curl http://127.0.0.1:19001/api/v1/form/config
 ```
 
-测试只创建 loopback TCP/WS 模拟器、模拟平台 API、独立 Mosquitto（若安装）。未触及生产租户/容器。见 [验收记录](docs/acceptance.md)。Dockerfile 为候选构建入口，未推远端。
+本地开发测试使用环回 TCP/WS 模拟器、模拟平台 API 和独立 Mosquitto（若安装）。见 [验收记录](docs/acceptance.md)。正式安装使用签名目录。
 
 ## 参考证据
 
 - [Netbeheer Nederland DSMR 5.0.2 P1 Companion Standard](https://www.netbeheernederland.nl/sites/default/files/2024-02/dsmr_5.0.2_p1_companion_standard.pdf) 第6、7章 CRC/OBIS/单位。
 - [Athom Homey Energy Dongle Local API](https://support.homey.app/hc/en-us/articles/18985951863452-Homey-Energy-Dongle-Local-API) 设备启用权限、WebSocket 原始电表数据。
 - evcc 固定提交 458a0261dd771587cf944ce4dc2971eade9f9942：[DSMR 模板](https://github.com/evcc-io/evcc/blob/458a0261dd771587cf944ce4dc2971eade9f9942/templates/definition/meter/dsmr.yaml)、[Homey 模板](https://github.com/evcc-io/evcc/blob/458a0261dd771587cf944ce4dc2971eade9f9942/templates/definition/meter/dsmr-ws.yaml)、[DSMR 参考](https://github.com/evcc-io/evcc/blob/458a0261dd771587cf944ce4dc2971eade9f9942/meter/dsmr.go)、[OBIS 参考](https://github.com/evcc-io/evcc/blob/458a0261dd771587cf944ce4dc2971eade9f9942/meter/obis/obis.go)。独立编写事实映射；参考与依赖许可见 licenses/。
+
+## 正式安装要求
+
+管理员必须在 DSMR_ALLOWED_CIDRS 填写精确获准设备或 API 地址的 CIDR，无默认值，不允许 /0 或平台管理网络。正式镜像以非 root UID:GID 65534:65534 运行，绑定按 10s 刷新。

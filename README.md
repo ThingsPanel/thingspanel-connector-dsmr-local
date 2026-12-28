@@ -64,3 +64,7 @@ curl http://127.0.0.1:19001/api/v1/form/config
 - [Netbeheer Nederland DSMR 5.0.2 P1 Companion Standard](https://www.netbeheernederland.nl/sites/default/files/2024-02/dsmr_5.0.2_p1_companion_standard.pdf) 第6、7章 CRC/OBIS/单位。
 - [Athom Homey Energy Dongle Local API](https://support.homey.app/hc/en-us/articles/18985951863452-Homey-Energy-Dongle-Local-API) 设备启用权限、WebSocket 原始电表数据。
 - evcc 固定提交 458a0261dd771587cf944ce4dc2971eade9f9942：[DSMR 模板](https://github.com/evcc-io/evcc/blob/458a0261dd771587cf944ce4dc2971eade9f9942/templates/definition/meter/dsmr.yaml)、[Homey 模板](https://github.com/evcc-io/evcc/blob/458a0261dd771587cf944ce4dc2971eade9f9942/templates/definition/meter/dsmr-ws.yaml)、[DSMR 参考](https://github.com/evcc-io/evcc/blob/458a0261dd771587cf944ce4dc2971eade9f9942/meter/dsmr.go)、[OBIS 参考](https://github.com/evcc-io/evcc/blob/458a0261dd771587cf944ce4dc2971eade9f9942/meter/obis/obis.go)。独立编写事实映射；参考与依赖许可见 licenses/。
+
+## 1.0.1 原版目录兼容性测试候选（非正式发布）
+
+仅测试独立分支，不改变已审批 1.0.0 镜像或正式目录。按原版打包器要求使用 UID/GID 65534:65534，运营方必须显式填写 DSMR_ALLOWED_CIDRS 精确批准的设备目标 CIDR，无默认值、拒绝 /0，未配置时不启动托管插件。隔离实验台经官方 API 显式提供 fixture CIDR，非生产默认配置。Go 业务源代码不变。正式目录白名单扩展、签名与平台发布须另行验证。

@@ -44,7 +44,8 @@ PYDIAG
 }
 trap finish EXIT
 note "P010 real platform acceptance: Linux x86_64 GitHub-hosted Docker Engine, no registry/market publication, synthetic fixtures only"
-note "source $(git rev-parse HEAD)"
+note "harness source $(git rev-parse HEAD)"
+note "image mode: exact public test-only P010 v1.0.1 candidate digest, published source 870a3885e31661770eb6feb98cc7ecc3c82880d3"
 note "installer v1.4.10 commit a2c8b50b8caea78b704056494ee2a0445151c03b (frontend 1.4.10; backend/encore/broker 1.4.9)"
 # codeload gzip bytes can differ across regions; verify the actual immutable Git
 # object and release tag, then archive just the verified tree.
@@ -124,9 +125,19 @@ printf '%s  %s\n' 'baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473
 chmod 700 "$BASE/private/tp-agent-linux-amd64"
 note 'PASS official unmodified linux/amd64 Agent SHA256 baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656 (release plugin-connectors-v1.0.2; architecture-specific binary, no embedded VCS revision)'
 # Build only a local image. No login, push, registry publication, or marketplace calls.
-step build-local-image docker build --platform linux/amd64 -t "$TP819_PROJECT-p010:local" "$REPO"
+# Pull exact content-addressed public candidate, never publish or alter the candidate.
+PUBLIC_REF='ghcr.io/thingspanel/thingspanel-connector-dsmr-local@sha256:b36fae91ca101cdd6e8d2ce630bf04130ace8dfb97a5ffa5f42614ac11c65af1'
+PUBLIC_AMD64_CONFIG='sha256:ec50dca59d45ac0e710b6756cf047dbd5a0e440694cfda87ea9330adc864274e'
+step verify-anonymous-public-manifests python3 "$CI/verify_public_manifest.py"
+step pull-exact-public-image docker pull --platform linux/amd64 "$PUBLIC_REF"
+STAGE=public-image-config-pin
+IMAGE=$(docker image inspect "$PUBLIC_REF" --format '{{.Id}}')
+[[ "$IMAGE" == "$PUBLIC_AMD64_CONFIG" ]]
+note "PASS exact public candidate index $PUBLIC_REF"
+note 'PASS public linux/amd64 child manifest sha256:788089b97d15506eb0839634f0c62d5c330ed77c03ee3e29b07f5ac7e1178ed3'
+note "PASS public linux/amd64 image config ID $IMAGE"
+
 STAGE=image-policy
-IMAGE=$(docker image inspect "$TP819_PROJECT-p010:local" --format '{{.Id}}')
 [[ "$IMAGE" =~ ^sha256:[0-9a-f]{64}$ ]]
 python3 - "$IMAGE" <<'PY' > "$BASE/private/image-policy.log" 2>&1
 import json,subprocess,sys
